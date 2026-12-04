@@ -11333,10 +11333,9 @@ function cineflixSetContentURL(
         return;
     }
 
-    const urlSlug =
-        type === "anime"
-            ? `${slug}-${Number(id)}`
-            : slug;
+        const urlSlug =
+        `${slug}-${Number(id)}`;
+
 
     const newURL =
         "/" +
@@ -11344,7 +11343,7 @@ function cineflixSetContentURL(
         "/" +
         urlSlug;
 
-    window.history.pushState(
+        window.history.pushState(
         {
             cineflixType: type,
             cineflixId: Number(id)
@@ -11353,6 +11352,47 @@ function cineflixSetContentURL(
         newURL
     );
 
+}
+
+function cineflixSetPlayerURL(content) {
+    const type = content.anilistId || content.type === "anime"
+        ? "anime"
+        : content.type;
+    const id = content.anilistId || content.tmdbId || content.id || content.imdbId;
+    const title = content.title || window.cineflixCurrentMovie?.title || "title";
+    if (!type || !id) return;
+
+    const slug = cineflixCreateSlug(title) || "title";
+    let playerPath = `/${type}/${slug}-${id}/player`;
+
+    if (content.anilistId) {
+        const episode = Number(content.episode);
+        if (episode > 0) playerPath += `/episode/${episode}`;
+    } else if (content.type === "tv" || content.anime) {
+        const season = Number(content.season);
+        const episode = Number(content.episode);
+        if (season > 0 && episode > 0) {
+            playerPath += `/tmdb/${season}/${episode}`;
+        }
+    }
+
+    if (!window.cineflixPlayerPreviousURL) {
+        window.cineflixPlayerPreviousURL =
+            window.location.pathname + window.location.search + window.location.hash;
+        window.history.pushState(
+            { ...(window.history.state || {}), cineflixPlayer: true },
+            "",
+            playerPath
+        );
+    } else {
+        window.history.replaceState(
+            { ...(window.history.state || {}), cineflixPlayer: true },
+            "",
+            playerPath
+        );
+    }
+
+    window.cineflixPlayerPath = playerPath;
 }
 
 function openHeroMovie(){
@@ -18988,7 +19028,11 @@ async function playCineFlixTVEpisode(
            LOAD EPISODE
         ============================================= */
 
-                cineflixSetPlayerContent(
+                        cineflixSetPlayerURL({
+            ...playerContent,
+            title: show.name || show.original_name || "TV Show"
+        });
+        cineflixSetPlayerContent(
             playerContent
         );
 
@@ -19798,15 +19842,16 @@ async function cineflixOpenFromURL() {
         const type =
         parts[0];
 
-    const slug =
-        parts.slice(1).join("-");
+        const slug = parts[1] || "";
+    const playerRoute = parts[2] === "player";
+    const idMatch = slug.match(/-(\d+|tt\d+)$/);
+    const routeId = idMatch ? idMatch[1] : 0;
+    const titleSlug = idMatch ? slug.slice(0, idMatch.index) : slug;
 
     if (type === "anime") {
-        const idMatch = slug.match(/-(\d+)$/);
-        const animeId = idMatch ? Number(idMatch[1]) : 0;
         const animeSection = document.getElementById("anime");
 
-        if (!animeId || !animeSection) return;
+        if (!routeId || !animeSection) return;
 
         [
             "trending", "homeTVShows", "homeAnime", "latest",
@@ -19820,9 +19865,18 @@ async function cineflixOpenFromURL() {
         const hero = document.getElementById("hero");
         if (hero) hero.style.display = "none";
 
-                animeSection.style.display = "block";
+        animeSection.style.display = "block";
         window.cineflixDetailPageSource = "route";
-        openCineFlixAniListDetails(animeId);
+        if (playerRoute && parts[3] === "episode" && Number(parts[4]) > 0) {
+            await openCineFlixAniListDetails(Number(routeId));
+            playCineFlixAniListEpisode(
+                Number(routeId),
+                titleSlug.replace(/-/g, " "),
+                Number(parts[4])
+            );
+        } else {
+            openCineFlixAniListDetails(Number(routeId));
+        }
         return;
     }
 
@@ -19830,17 +19884,47 @@ async function cineflixOpenFromURL() {
         return;
     }
 
+    /* New URLs include the TMDB ID so duplicate titles resolve exactly. */
+    if (routeId) {
+        if (type === "movie") {
+            await openMovie(routeId);
+            if (playerRoute) {
+                openCineflixPlayer(
+                    Number(routeId),
+                    window.cineflixCurrentMovie?.imdb_id || null
+                );
+            }
+            return;
+        }
+
+        const tvSection = document.getElementById("tvshows");
+        [
+            "trending", "homeTVShows", "homeAnime", "homepageDiscovery",
+            "latest", "popular", "toprated", "genres", "movies", "anime",
+            "searchSection"
+        ].forEach(function (id) {
+            const section = document.getElementById(id);
+            if (section) section.style.display = "none";
+        });
+        const hero = document.getElementById("hero");
+        if (hero) hero.style.display = "none";
+        if (tvSection) tvSection.style.display = "block";
+        window.cineflixDetailPageSource = "route";
+        await openCineFlixTVShow(Number(routeId));
+        if (playerRoute && parts[3] === "tmdb" && Number(parts[4]) > 0 && Number(parts[5]) > 0) {
+            playCineFlixTVEpisode(
+                Number(routeId),
+                Number(parts[4]),
+                Number(parts[5])
+            );
+        }
+        return;
+    }
+
     try {
 
-        /* =================================================
-           SEARCH TMDB USING THE URL TITLE
-        ================================================= */
-
-        const query =
-            slug
-                .replace(/-/g, " ")
-                .trim();
-
+        /* Legacy title-only URLs are resolved with TMDB search. */
+        const query = titleSlug.replace(/-/g, " ").trim();
 
         const data =
             await tmdb(
@@ -19851,6 +19935,7 @@ async function cineflixOpenFromURL() {
                 "&include_adult=false" +
                 "&language=en-US&page=1"
             );
+
 
 
         const results =
@@ -20118,9 +20203,16 @@ window.addEventListener(
         setTimeout(
             function () {
 
-                const path =
+                                const path =
                     window.location.pathname;
 
+                const playerModal = document.getElementById("cineflixPlayerModal");
+                if (
+                    playerModal?.classList.contains("active") &&
+                    !/\/player(?:\/|$)/.test(path)
+                ) {
+                    closeCineflixPlayer(false);
+                }
 
                 /* HOME */
 
@@ -20416,9 +20508,10 @@ async function playCineFlixAniListEpisode(
         playerTitle.textContent = title + " • Episode " + episodeNumber;
     }
 
-    // AnimeEmbed needs the AniList ID directly in its episode URL.
+        // AnimeEmbed needs the AniList ID directly in its episode URL.
 
-        cineflixSelectedServer = "server4";
+    cineflixSetPlayerURL(content);
+    cineflixSelectedServer = "server4";
     await cineflixSetPlayerContent(content);
     loadRelatedAniListAnime(anilistId);
 
@@ -20730,7 +20823,7 @@ async function playCineFlixAnimeEpisode(
 
         /* PREPARE PLAYER CONTENT */
 
-                const playerContent = {
+                                const playerContent = {
             type: "tv",
             anime: true,
             id: animeId,
@@ -20739,6 +20832,7 @@ async function playCineFlixAnimeEpisode(
             episode: episodeNumber
         };
 
+        cineflixSetPlayerURL(playerContent);
         window.cineflixAnimePlayerActive = true;
         window.cineflixAnimeReturnScrollY = window.scrollY;
 
@@ -21592,13 +21686,14 @@ if (!modal || !player) {
     };
 
 
-    const embedUrl =
+        const embedUrl =
         cineflixGetPlayerURL(playerContent);
 
     console.log(
         "CineFlix player URL:",
         embedUrl
     );
+    cineflixSetPlayerURL(playerContent);
     /* =================================================
    LOAD TMDB MOVIE POSTER
 ================================================= */
@@ -21742,7 +21837,7 @@ if (poster && tmdbId) {
    CLOSE CINEFLIX PLAYER
 ===================================================== */
 
-function closeCineflixPlayer() {
+function closeCineflixPlayer(restoreURL = true) {
 
     const modal =
         document.getElementById("cineflixPlayerModal");
@@ -21765,6 +21860,19 @@ function closeCineflixPlayer() {
         modal.style.display = "none";
     }
 
+
+        /* Restore the title URL when the player closes. */
+    if (window.cineflixPlayerPreviousURL) {
+        if (restoreURL) {
+            window.history.replaceState(
+                { cineflixPage: "title" },
+                "",
+                window.cineflixPlayerPreviousURL
+            );
+        }
+        window.cineflixPlayerPreviousURL = null;
+        window.cineflixPlayerPath = null;
+    }
 
     /* RESTORE PAGE SCROLL */
 
@@ -21987,6 +22095,25 @@ overflow-y: auto;
     background: #e50914;
 
 }
+
+.cineflix-player-share {
+    width: auto !important;
+    min-width: 74px;
+    height: 36px !important;
+    padding: 0 12px;
+    border: 1px solid #444;
+    border-radius: 18px;
+    background: #171717;
+    color: #fff;
+    font-size: 13px !important;
+    cursor: pointer;
+}
+
+.cineflix-player-share:hover {
+    border-color: #e50914;
+    background: #252525;
+}
+
 
 
 /* =====================================================
@@ -22448,7 +22575,7 @@ h3 {
 
     <div class="cineflix-player-topbar">
 
-        <div class="cineflix-player-logo">
+                <div class="cineflix-player-logo">
             CINEFLIX
         </div>
 
