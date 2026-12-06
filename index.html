@@ -22977,8 +22977,21 @@ h3 {
             id="cineflixAuthClose"
             class="cineflix-auth-close">
             ×
-        </button>
+                </button>
 
+        <section class="cineflix-auth-cinematic" aria-label="Discover stories on CineFlix">
+            <div class="cineflix-auth-art-mark" aria-hidden="true">
+                <img src="https://i.ibb.co/ccyx1CsT/icon-512.png" alt="">
+            </div>
+            <div class="cineflix-auth-cinematic-copy">
+                <span class="cineflix-auth-eyebrow">YOUR NEXT STORY STARTS HERE</span>
+                <h2>Find your<br>next favorite.</h2>
+                <p>Movies, series, and anime—ready when you are.</p>
+                <div class="cineflix-auth-art-meta"><span>● ORIGINALS</span><span>● NEW RELEASES</span><span>● YOUR LIST</span></div>
+            </div>
+        </section>
+
+        <div class="cineflix-auth-content">
         <div class="cineflix-auth-brand">
 
             <div class="cineflix-auth-logo">
@@ -23052,6 +23065,11 @@ h3 {
                     autocomplete="current-password"
                     required>
 
+                        </div>
+
+            <div class="cineflix-auth-switch">
+                <span id="cineflixAuthSwitchText">New to CineFlix?</span>
+                <button type="button" id="cineflixAuthSwitchButton">Create Account</button>
             </div>
 
             <div class="cineflix-auth-forgot">
@@ -23092,25 +23110,12 @@ h3 {
                 Sign In
             </button>
 
-        </form>
+                </form>
 
-        <div class="cineflix-auth-switch">
-
-            <span id="cineflixAuthSwitchText">
-                New to CineFlix?
-            </span>
-
-            <button
-                type="button"
-                id="cineflixAuthSwitchButton">
-                Create Account
-            </button>
-
-        </div>
-
-        <div class="cineflix-auth-security">
+                <div class="cineflix-auth-security">
             <span>🔒</span>
             <span>Your CineFlix account is securely protected.</span>
+        </div>
         </div>
 
     </div>
@@ -23358,6 +23363,269 @@ h3 {
     #cineflixPlayerModal.active #cineflixRelatedSection,
     #cineflixPlayerModal.active .cineflix-player-info {
         display: none !important;
+    }
+}
+/* Split-screen cinematic treatment for the CineFlix sign-in and registration panel. */
+#cineflixAuthPanel {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(390px, 1.08fr);
+    width: min(960px, calc(100vw - 40px));
+    max-height: min(760px, calc(100dvh - 40px));
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 26px;
+    background: #101115;
+    box-shadow: 0 35px 110px rgba(0,0,0,.78), 0 0 70px rgba(229,9,20,.16);
+}
+
+#cineflixAuthPanel::before {
+    left: 8%;
+    right: 8%;
+    z-index: 3;
+}
+
+.cineflix-auth-cinematic {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: 590px;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: clamp(28px, 4vw, 48px);
+    overflow: hidden;
+    background:
+        linear-gradient(180deg, rgba(8,8,12,.08) 0%, rgba(8,8,12,.15) 34%, rgba(8,8,12,.96) 100%),
+        radial-gradient(ellipse at 26% 30%, rgba(255,69,79,.78), transparent 30%),
+        radial-gradient(ellipse at 74% 44%, rgba(105,23,48,.8), transparent 38%),
+        linear-gradient(145deg, #3a1018, #130d13 68%, #09090c);
+}
+
+.cineflix-auth-cinematic::before,
+.cineflix-auth-cinematic::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.cineflix-auth-cinematic::before {
+    width: 78%;
+    aspect-ratio: 2 / 3;
+    top: 7%;
+    left: 11%;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 44% 44% 14px 14px;
+    background:
+        linear-gradient(155deg, transparent 25%, rgba(229,9,20,.15) 26%, transparent 55%),
+        radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.12), transparent 55%);
+    box-shadow: 0 25px 65px rgba(0,0,0,.38), inset 0 0 50px rgba(255,255,255,.04);
+    transform: rotate(-7deg);
+}
+
+.cineflix-auth-cinematic::after {
+    inset: 0;
+    opacity: .25;
+    background: repeating-linear-gradient(115deg, transparent 0 34px, rgba(255,255,255,.035) 35px 36px, transparent 37px 72px);
+}
+
+.cineflix-auth-art-mark {
+    position: absolute;
+    top: 28%;
+    left: 50%;
+    display: block;
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.34);
+    border-radius: 15px;
+    background: #e50914;
+    box-shadow: 0 10px 35px rgba(0,0,0,.38), 0 0 32px rgba(229,9,20,.3);
+    transform: translate(-50%, -50%);
+}
+
+.cineflix-auth-art-mark img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cineflix-auth-cinematic-copy {
+    position: relative;
+    z-index: 1;
+}
+
+.cineflix-auth-eyebrow {
+    color: #ff5963;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.cineflix-auth-cinematic-copy h2 {
+    margin: 13px 0 12px;
+    color: #fff;
+    font-size: clamp(34px, 4vw, 50px);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -1.7px;
+    text-wrap: balance;
+    text-shadow: 0 5px 24px rgba(0,0,0,.35);
+}
+
+.cineflix-auth-cinematic-copy p {
+    max-width: 300px;
+    color: rgba(255,255,255,.78);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.65;
+}
+
+#cineflixAuthPanel .cineflix-auth-brand strong {
+    font-size: 17px;
+    letter-spacing: 1.8px;
+}
+
+#cineflixAuthPanel .cineflix-auth-brand span {
+    color: rgba(255,255,255,.52);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+#cineflixAuthPanel .cineflix-auth-heading h2 {
+    font-weight: 750;
+    letter-spacing: -.7px;
+}
+
+#cineflixAuthPanel .cineflix-auth-heading p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#cineflixAuthPanel .cineflix-auth-switch {
+    padding: 12px 10px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 9px;
+    background: rgba(255,255,255,.035);
+    color: rgba(255,255,255,.65);
+}
+
+#cineflixAuthPanel .cineflix-auth-switch button {
+    font-size: 13px;
+}
+
+.cineflix-auth-art-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 13px;
+    margin-top: 24px;
+    color: rgba(255,255,255,.56);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.cineflix-auth-content {
+    min-width: 0;
+    align-self: center;
+    width: 100%;
+    max-height: min(760px, calc(100dvh - 40px));
+    overflow-y: auto;
+    padding: clamp(30px, 4vw, 54px);
+    scrollbar-width: thin;
+}
+
+#cineflixAuthPanel .cineflix-auth-brand {
+    margin-bottom: 30px;
+}
+
+#cineflixAuthPanel .cineflix-auth-heading h2 {
+    font-size: clamp(26px, 3vw, 34px);
+}
+
+#cineflixAuthPanel .cineflix-auth-heading p {
+    color: rgba(255,255,255,.55);
+}
+
+#cineflixAuthPanel .cineflix-auth-field input {
+    min-height: 50px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.055);
+}
+
+#cineflixAuthPanel .cineflix-auth-submit {
+    min-height: 51px;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #f31522, #b4060d);
+}
+
+#cineflixAuthPanel .cineflix-auth-security {
+    margin-top: 22px;
+}
+
+@media (max-width: 700px) {
+    #cineflixAuthPanel {
+        grid-template-columns: minmax(0, 1fr);
+        width: min(500px, calc(100vw - 24px));
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+        border-radius: 21px;
+    }
+
+    .cineflix-auth-cinematic {
+        min-height: 205px;
+        padding: 24px 25px;
+    }
+
+    .cineflix-auth-cinematic::before {
+        width: 38%;
+        top: -8%;
+        left: auto;
+        right: 8%;
+        transform: rotate(12deg);
+    }
+
+    .cineflix-auth-art-mark {
+        top: 42%;
+        left: auto;
+        right: 18%;
+        width: 52px;
+        height: 52px;
+        transform: translateY(-50%);
+    }
+
+    .cineflix-auth-cinematic-copy h2 {
+        margin: 8px 0;
+        font-size: 31px;
+    }
+
+    .cineflix-auth-cinematic-copy p {
+        max-width: 230px;
+        font-size: 12px;
+    }
+
+    .cineflix-auth-art-meta {
+        margin-top: 12px;
+        font-size: 8px;
+    }
+
+    .cineflix-auth-content {
+        max-height: none;
+        overflow: visible;
+        padding: 25px 24px 28px;
+    }
+
+    #cineflixAuthPanel .cineflix-auth-brand {
+        margin-bottom: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cineflix-auth-panel,
+    .cineflix-auth-cinematic * {
+        transition: none !important;
+        animation: none !important;
     }
 }
 </style>
