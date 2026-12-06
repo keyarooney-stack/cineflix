@@ -6270,6 +6270,74 @@ body.cineflix-about-page-active #aboutSection.cineflix-about-page {
         padding: 20px;
     }
 }
+
+.cineflix-ad-section {
+    width: 100%;
+    margin: 25px 0;
+    padding: 15px;
+    background: #101010;
+    border: 1px solid #252525;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.cineflix-ad-label {
+    color: #999;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    margin-bottom: 14px;
+}
+
+.cineflix-ad-track {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 10px;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+
+.cineflix-ad-card {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #181818;
+    border-radius: 8px;
+}
+
+.cineflix-ad-box {
+    width: 300px;
+    height: 250px;
+}
+
+.cineflix-ad-wide {
+    width: 728px;
+    height: 90px;
+}
+
+.cineflix-ad-track::-webkit-scrollbar {
+    height: 5px;
+}
+
+.cineflix-ad-track::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+    .cineflix-ad-section {
+        padding: 10px;
+    }
+}
+
 </style>
 
 </head>
@@ -6790,23 +6858,52 @@ body.cineflix-about-page-active #aboutSection.cineflix-about-page {
 
 </section>
 
-<!-- CINEFLIX ADVERTISEMENT -->
+<!-- CINEFLIX SCROLLABLE ADVERTISEMENTS -->
 <div class="cineflix-ad-section">
+
     <div class="cineflix-ad-label">ADVERTISEMENT</div>
-    <div class="cineflix-ad-box">
-        <script>
-          atOptions = {
-            'key' : '9605a3a9a1abf8c3746ed2193f75a103',
-            'format' : 'iframe',
-            'height' : 250,
-            'width' : 300,
-            'params' : {}
-          };
-        </script>
-        <script data-cfasync="false"
-          src="https://bancadeltempoidea.org/22/9605a3a9a1abf8c3746ed2193f75a103"></script>
+
+    <div class="cineflix-ad-track">
+
+        <!-- FIRST AD: 300 x 250 -->
+        <div class="cineflix-ad-box cineflix-ad-card">
+            <script>
+                atOptions = {
+                    'key' : '9605a3a9a1abf8c3746ed2193f75a103',
+                    'format' : 'iframe',
+                    'height' : 250,
+                    'width' : 300,
+                    'params' : {}
+                };
+            </script>
+            <script data-cfasync="false"
+                src="https://bancadeltempoidea.org/22/9605a3a9a1abf8c3746ed2193f75a103"></script>
+        </div>
+
+        <!-- SECOND AD -->
+        <div class="cineflix-ad-card cineflix-ad-second">
+            <script data-cfasync="false"
+                src="https://aarems.org/1/d558b1753ab6db6264877cca22100ddc"></script>
+        </div>
+
+        <!-- THIRD AD: 728 x 90 -->
+        <div class="cineflix-ad-card cineflix-ad-wide">
+            <script>
+                atOptions = {
+                    'key' : '0c29bd7bc70eb76cf8e8f027eee5c74e',
+                    'format' : 'iframe',
+                    'height' : 90,
+                    'width' : 728,
+                    'params' : {}
+                };
+            </script>
+            <script data-cfasync="false"
+                src="https://bancadeltempoidea.org/22/0c29bd7bc70eb76cf8e8f027eee5c74e"></script>
+        </div>
+
     </div>
 </div>
+
 
 <!-- TRENDING TV SHOWS -->
 
