@@ -23361,5 +23361,45 @@ h3 {
     }
 }
 </style>
+
+<script>
+/* After two minutes, invite every visitor without an active account session to create an account. */
+async function showCineFlixAccountReminder() {
+    const overlay = document.getElementById("cineflixAuthOverlay");
+    const client = window.cineflixAccountSupabase;
+
+    if (!overlay) return;
+
+    // Wait for the account service if it has not initialized yet.
+    if (!client?.auth) {
+        window.setTimeout(showCineFlixAccountReminder, 1000);
+        return;
+    }
+
+    try {
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+
+        // This applies equally to visitors who have never created an account
+        // and existing users who are currently signed out.
+        if (data.session || overlay.classList.contains("active")) return;
+
+        const signupFields = document.getElementById("cineflixAuthNameGroup");
+        const switchButton = document.querySelector(
+            "#cineflixAuthForm #cineflixAuthSwitchButton"
+        );
+
+        if (signupFields?.classList.contains("cineflix-auth-hidden")) {
+            switchButton?.click();
+        }
+
+        overlay.classList.add("active");
+    } catch (error) {
+        console.warn("Could not check session for the account reminder:", error);
+    }
+}
+
+window.setTimeout(showCineFlixAccountReminder, 2 * 60 * 1000);
+</script>
 </body>
 </html>
