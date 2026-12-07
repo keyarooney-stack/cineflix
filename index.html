@@ -20336,10 +20336,10 @@ function cineflixGetPlayerURL(content) {
     if (cineflixSelectedServer === "server4" && content.anime) {
         if (!content.anilistId) return "";
 
-                return "https://vidcloud.sbs/embed/ani/" +
+                return                 "https://vidcloud.sbs/embed/ani/" +
             encodeURIComponent(content.anilistId) + "/" +
             encodeURIComponent(content.episode) +
-            "?track=dub&autoSkip=1&autoPlay=1&autoNext=1";
+            "?track=dub";
     }
 
     if (cineflixSelectedServer === "server3") {
