@@ -16835,11 +16835,11 @@ async function loadMyList() {
 #cineflixServer1Button,
 #cineflixServer2Button,
 #cineflixServer3Button,
-#cineflixServer4Button {
-
-    display: inline-flex !important;
+#cineflixServer4Button,
+#cineflixServer5Button {
 
     align-items: center !important;
+
     justify-content: center !important;
 
     min-width: 100px !important;
@@ -20333,14 +20333,17 @@ window.cineflixActivePlayerContent = null;
 
 function cineflixGetPlayerURL(content) {
 
-    if (cineflixSelectedServer === "server4" && content.anime) {
+        if (content.anime && (cineflixSelectedServer === "server4" || cineflixSelectedServer === "server5")) {
         if (!content.anilistId) return "";
 
-                return                 "https://vidcloud.sbs/embed/ani/" +
+        const animeRoute = "https://" +
+            (cineflixSelectedServer === "server4" ? "vidcloud.sbs/embed/ani/" : "ani.pm/embed/ani/") +
             encodeURIComponent(content.anilistId) + "/" +
-            encodeURIComponent(content.episode) +
-            "?track=dub";
+            encodeURIComponent(content.episode) + "/";
+
+        return animeRoute + (cineflixSelectedServer === "server4" ? "?track=dub" : "dub");
     }
+
 
     if (cineflixSelectedServer === "server3") {
         if (content.type === "tv") {
@@ -20430,18 +20433,32 @@ function cineflixApplyPlayerSandbox(player) {
 async function cineflixSetPlayerContent(content) {
     window.cineflixActivePlayerContent = content;
 
-    const isAnime = content.type === "anime" || content.anime === true;
-    const animeServerButton =
-        document.getElementById("cineflixServer4Button");
+        const isAnime = content.type === "anime" || content.anime === true;
+    const animeServerButton = document.getElementById("cineflixServer4Button");
+    const animeBackupButton = document.getElementById("cineflixServer5Button");
 
-    // Anime episodes always start on Server 4; movies and regular TV start on Server 1.
+    // Anime uses its own two providers; movies and TV share Servers 1–3.
     cineflixSelectedServer = isAnime ? "server4" : "server1";
 
-    if (animeServerButton) {
-        animeServerButton.style.display = isAnime ? "inline-flex" : "none";
-    }
+    ["server1", "server2", "server3"].forEach(function (server) {
+        const button = document.getElementById(
+            "cineflix" + server.charAt(0).toUpperCase() + server.slice(1) + "Button"
+        );
+        if (button) {
+            button.style.setProperty("display", isAnime ? "none" : "inline-flex", "important");
+            button.setAttribute("aria-hidden", String(isAnime));
+        }
+    });
 
-    ["server1", "server2", "server3", "server4"].forEach(function (server) {
+        [animeServerButton, animeBackupButton].forEach(function (button) {
+        if (button) {
+            button.style.setProperty("display", isAnime ? "inline-flex" : "none", "important");
+            button.setAttribute("aria-hidden", String(!isAnime));
+        }
+    });
+
+    ["server1", "server2", "server3", "server4", "server5"].forEach(function (server) {
+
         const button = document.getElementById(
             "cineflix" + server.charAt(0).toUpperCase() + server.slice(1) + "Button"
         );
@@ -20468,8 +20485,8 @@ async function cineflixSetPlayerContent(content) {
             }
         } catch (error) {
             console.error("AnimeEmbed AniList lookup failed:", error);
-            alert(error.message + " Please choose another server or try again later.");
-            cineflixSelectServer("server1");
+                        alert(error.message + " Please check the anime title and try again.");
+
         }
         return;
     }
@@ -20484,14 +20501,21 @@ async function cineflixSelectServer(server) {
             const serverButtons = {
         server1: document.getElementById("cineflixServer1Button"),
         server2: document.getElementById("cineflixServer2Button"),
-        server3: document.getElementById("cineflixServer3Button"),
-        server4: document.getElementById("cineflixServer4Button")
+                server3: document.getElementById("cineflixServer3Button"),
+        server4: document.getElementById("cineflixServer4Button"),
+        server5: document.getElementById("cineflixServer5Button")
     };
+
+    const activeContent = window.cineflixActivePlayerContent;
+    const isAnime = Boolean(activeContent?.anime || activeContent?.type === "anime");
+    const isAnimeServer = server === "server4" || server === "server5";
 
     if (
         !serverButtons[server] ||
-        (server === "server4" && !window.cineflixActivePlayerContent?.anime)
+        (isAnimeServer && !isAnime) ||
+        (!isAnimeServer && isAnime)
     ) {
+
         return;
     }
 
@@ -20513,7 +20537,7 @@ async function cineflixSelectServer(server) {
 
         cineflixApplyPlayerSandbox(player);
 
-        if (player && server === "server4" && content.anime) {
+                if (player && isAnimeServer && isAnime) {
             player.src = "";
             try {
                 await cineflixResolveAniListId(content);
@@ -20521,11 +20545,11 @@ async function cineflixSelectServer(server) {
                     player.src = cineflixGetPlayerURL(content);
                 }
             } catch (error) {
-                console.error("AnimeEmbed AniList lookup failed:", error);
-                alert(error.message + " Please choose another server or try again later.");
-                cineflixSelectServer("server1");
+                console.error("Anime provider AniList lookup failed:", error);
+                alert(error.message + " Please check the anime title and try again.");
                 return;
             }
+
         } else if (player) {
             player.src = cineflixGetPlayerURL(content);
         }
@@ -22796,7 +22820,7 @@ h3 {
         SERVER 3
     </button>
 
-    <!-- SERVER 4: ANIME ONLY -->
+        <!-- ANIME-ONLY PROVIDERS -->
 
     <button
         id="cineflixServer4Button"
@@ -22813,10 +22837,29 @@ h3 {
             cursor:pointer;
         "
     >
-        SERVER 4 · ANIME ONLY
+        SERVER 1A · VIDCloud · DUB
+    </button>
+
+    <button
+        id="cineflixServer5Button"
+        type="button"
+        onclick="event.stopPropagation(); cineflixSelectServer('server5')"
+        style="
+            display:none;
+            padding:10px 20px;
+            border:2px solid #e50914;
+            border-radius:6px;
+            background:#111;
+            color:#fff;
+            font-weight:700;
+            cursor:pointer;
+        "
+    >
+        SERVER 2A · ANI.PM · DUB
     </button>
 
 </div>
+
 
     <!-- =====================================================
          RELATED MOVIES
