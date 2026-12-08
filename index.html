@@ -20336,12 +20336,12 @@ function cineflixGetPlayerURL(content) {
         if (content.anime && (cineflixSelectedServer === "server4" || cineflixSelectedServer === "server5")) {
         if (!content.anilistId) return "";
 
-        const animeRoute = "https://" +
+                const animeRoute = "https://" +
             (cineflixSelectedServer === "server4" ? "vidcloud.sbs/embed/ani/" : "ani.pm/embed/ani/") +
             encodeURIComponent(content.anilistId) + "/" +
-            encodeURIComponent(content.episode) + "/";
+            encodeURIComponent(content.episode);
 
-        return animeRoute + (cineflixSelectedServer === "server4" ? "?track=dub" : "dub");
+        return animeRoute + "?track=dub";
     }
 
 
@@ -22837,7 +22837,7 @@ h3 {
             cursor:pointer;
         "
     >
-        SERVER 1A · VIDCloud · DUB
+        SERVER 1A
     </button>
 
     <button
