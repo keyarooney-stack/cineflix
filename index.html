@@ -20336,12 +20336,16 @@ function cineflixGetPlayerURL(content) {
         if (content.anime && (cineflixSelectedServer === "server4" || cineflixSelectedServer === "server5")) {
         if (!content.anilistId) return "";
 
-                const animeRoute = "https://" +
-            (cineflixSelectedServer === "server4" ? "vidcloud.sbs/embed/ani/" : "ani.pm/embed/ani/") +
-            encodeURIComponent(content.anilistId) + "/" +
-            encodeURIComponent(content.episode);
+                        if (cineflixSelectedServer === "server4") {
+            if (!content.malId) return "";
+            return "https://vidora.ac/anime/" +
+                encodeURIComponent(content.malId) + "/" +
+                encodeURIComponent(content.episode) + "/dub";
+        }
 
-        return animeRoute + "?track=dub";
+        return "https://ani.pm/embed/ani/" +
+            encodeURIComponent(content.anilistId) + "/" +
+            encodeURIComponent(content.episode) + "?track=dub";
     }
 
 
@@ -20425,6 +20429,29 @@ async function cineflixResolveAniListId(content) {
     return anilistId;
 }
 
+async function cineflixResolveMalId(content) {
+    if (content.malId) return content.malId;
+
+    const anilistId = await cineflixResolveAniListId(content);
+    const response = await fetch(CINEFLIX_ANILIST_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+            query: `query ($id: Int) { Media(id: $id, type: ANIME) { idMal } }`,
+            variables: { id: Number(anilistId) }
+        })
+    });
+    if (!response.ok) throw new Error("Could not look up the MyAnimeList ID.");
+
+    const result = await response.json();
+    const malId = result.data?.Media?.idMal;
+    if (result.errors || !malId) {
+        throw new Error("No MyAnimeList ID is available for this anime. Try Server 2A.");
+    }
+    content.malId = malId;
+    return malId;
+}
+
 function cineflixApplyPlayerSandbox(player) {
     if (!player) return;
     player.removeAttribute("sandbox");
@@ -20479,13 +20506,14 @@ async function cineflixSetPlayerContent(content) {
     if (isAnime) {
         player.src = "";
         try {
-            await cineflixResolveAniListId(content);
-            if (window.cineflixActivePlayerContent === content) {
+                        await cineflixResolveMalId(content);
+            if (window.cineflixActivePlayerContent === content && cineflixSelectedServer === "server4") {
                 player.src = cineflixGetPlayerURL(content);
             }
         } catch (error) {
-            console.error("AnimeEmbed AniList lookup failed:", error);
-                        alert(error.message + " Please check the anime title and try again.");
+            if (window.cineflixActivePlayerContent !== content || cineflixSelectedServer !== "server4") return;
+            console.error("Vidora anime lookup failed:", error);
+            alert(error.message);
 
         }
         return;
@@ -20540,13 +20568,15 @@ async function cineflixSelectServer(server) {
                 if (player && isAnimeServer && isAnime) {
             player.src = "";
             try {
-                await cineflixResolveAniListId(content);
-                if (window.cineflixActivePlayerContent === content) {
+                                if (server === "server4") await cineflixResolveMalId(content);
+                else await cineflixResolveAniListId(content);
+                if (window.cineflixActivePlayerContent === content && cineflixSelectedServer === server) {
                     player.src = cineflixGetPlayerURL(content);
                 }
             } catch (error) {
-                console.error("Anime provider AniList lookup failed:", error);
-                alert(error.message + " Please check the anime title and try again.");
+                if (window.cineflixActivePlayerContent !== content || cineflixSelectedServer !== server) return;
+                console.error("Anime provider lookup failed:", error);
+                alert(error.message);
                 return;
             }
 
@@ -20602,9 +20632,7 @@ async function playCineFlixAniListEpisode(
         playerTitle.textContent = title + " • Episode " + episodeNumber;
     }
 
-        // AnimeEmbed needs the AniList ID directly in its episode URL.
-
-    cineflixSetPlayerURL(content);
+            cineflixSetPlayerURL(content);
     cineflixSelectedServer = "server4";
     await cineflixSetPlayerContent(content);
     loadRelatedAniListAnime(anilistId);
@@ -22837,7 +22865,7 @@ h3 {
             cursor:pointer;
         "
     >
-        SERVER 1A
+                VIDORA · DUB
     </button>
 
     <button
