@@ -14615,9 +14615,9 @@ async function loadMyList() {
 
                             if (item.poster_path) {
 
-                                image.src =
-                                    "https://image.tmdb.org/t/p/w500" +
-                                    item.poster_path;
+                                                                image.src = /^https?:\/\//i.test(item.poster_path)
+                                    ? item.poster_path
+                                    : "https://image.tmdb.org/t/p/w500" + item.poster_path;
 
                             } else {
 
@@ -14664,15 +14664,17 @@ async function loadMyList() {
                             type.className =
                                 "cineflix-history-card-type";
 
-                          type.textContent =
-    item.media_type === "tv"
-        ? (
-            "TV Show • Season " +
-            (item.season_number || "?") +
-            " • Episode " +
-            (item.episode_number || "?")
-        )
-        : "Movie";
+                                                    type.textContent =
+    item.media_type === "anime"
+        ? "Anime • Episode " + (item.episode_number || "?")
+        : item.media_type === "tv"
+            ? (
+                "TV Show • Season " +
+                (item.season_number || "?") +
+                " • Episode " +
+                (item.episode_number || "?")
+            )
+            : "Movie";
 
 
                             info.appendChild(title);
@@ -20592,6 +20594,31 @@ async function cineflixSelectServer(server) {
 
 
 }
+/* AniList IDs are stored in the existing ID column and distinguished by media_type. */
+async function saveCineFlixAniListHistory(animeId, title, episode, posterUrl) {
+    const client = window.cineflixAccountSupabase;
+    if (!client?.auth) return;
+
+    try {
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        const user = data.session?.user;
+        if (!user) return;
+
+        const { error: historyError } = await client.from("watch_history").insert({
+            user_id: user.id,
+            tmdb_id: animeId,
+            media_type: "anime",
+            title: title || "Unknown Anime",
+            poster_path: posterUrl || null,
+            episode_number: episode
+        });
+        if (historyError) throw historyError;
+    } catch (error) {
+        console.error("Anime watch history save failed:", error);
+    }
+}
+
 /* =====================================================
    CINEFLIX — PLAY ANILIST ANIME EPISODE
 ===================================================== */
@@ -20619,6 +20646,8 @@ async function playCineFlixAniListEpisode(
         title: title,
         episode: episodeNumber
     };
+
+        saveCineFlixAniListHistory(anilistId, title, episodeNumber, posterUrl);
 
     const playerPoster = document.getElementById("cineflixPlayerPoster");
     const playerTitle = document.getElementById("cineflixPlayerTitle");
