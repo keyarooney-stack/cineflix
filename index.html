@@ -14664,8 +14664,8 @@ async function loadMyList() {
                             type.className =
                                 "cineflix-history-card-type";
 
-                                                    type.textContent =
-    item.media_type === "anime"
+                                                                                                        type.textContent =
+    item.media_type === "anime" || (item.media_type === "tv" && !item.season_number)
         ? "Anime • Episode " + (item.episode_number || "?")
         : item.media_type === "tv"
             ? (
@@ -20607,8 +20607,8 @@ async function saveCineFlixAniListHistory(animeId, title, episode, posterUrl) {
 
         const { error: historyError } = await client.from("watch_history").insert({
             user_id: user.id,
-            tmdb_id: animeId,
-            media_type: "anime",
+                        tmdb_id: animeId,
+            media_type: "tv",
             title: title || "Unknown Anime",
             poster_path: posterUrl || null,
             episode_number: episode
@@ -20647,7 +20647,7 @@ async function playCineFlixAniListEpisode(
         episode: episodeNumber
     };
 
-        saveCineFlixAniListHistory(anilistId, title, episodeNumber, posterUrl);
+                await saveCineFlixAniListHistory(anilistId, title, episodeNumber, posterUrl);
 
     const playerPoster = document.getElementById("cineflixPlayerPoster");
     const playerTitle = document.getElementById("cineflixPlayerTitle");
