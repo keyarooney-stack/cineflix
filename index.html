@@ -6341,6 +6341,35 @@ body.cineflix-about-page-active #aboutSection.cineflix-about-page {
     }
 }
 
+/* Give profile photos more room on laptop and desktop screens. */
+@media (min-width: 701px) {
+    .cineflix-profile-avatar {
+        width: 50px !important;
+        height: 50px !important;
+        min-width: 50px !important;
+        min-height: 50px !important;
+        flex: 0 0 50px !important;
+    }
+
+    .cineflix-profile-avatar img,
+    .cineflix-panel-avatar img {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        object-position: center !important;
+        image-rendering: auto;
+    }
+
+    .cineflix-panel-avatar {
+        width: 92px !important;
+        height: 92px !important;
+        min-width: 92px !important;
+        min-height: 92px !important;
+        flex: 0 0 92px !important;
+    }
+}
+
 </style>
 
 </head>
