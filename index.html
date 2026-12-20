@@ -20358,7 +20358,7 @@ let cineflixSelectedServer = "server1";
 const CINEZO_PLAYER_OPTIONS =
     "?autoplay=false&poster=true&chromecast=true&servericon=true&setting=true&pip=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff";
 
-
+const CINEFLIX_ANIME_DEFAULT_AUDIO = "dub";
 
 window.cineflixActivePlayerContent = null;
 
@@ -20369,14 +20369,16 @@ function cineflixGetPlayerURL(content) {
 
                         if (cineflixSelectedServer === "server4") {
             if (!content.malId) return "";
-            return "https://vidora.ac/anime/" +
+                        return "https://vidora.ac/anime/" +
                 encodeURIComponent(content.malId) + "/" +
-                encodeURIComponent(content.episode) + "/dub";
+                encodeURIComponent(content.episode) + "/" +
+                encodeURIComponent(content.audioTrack || CINEFLIX_ANIME_DEFAULT_AUDIO);
         }
 
         return "https://ani.pm/embed/ani/" +
             encodeURIComponent(content.anilistId) + "/" +
-            encodeURIComponent(content.episode) + "?track=dub";
+            encodeURIComponent(content.episode) + "?track=" +
+            encodeURIComponent(content.audioTrack || CINEFLIX_ANIME_DEFAULT_AUDIO);
     }
 
 
@@ -20491,7 +20493,10 @@ function cineflixApplyPlayerSandbox(player) {
 async function cineflixSetPlayerContent(content) {
     window.cineflixActivePlayerContent = content;
 
-        const isAnime = content.type === "anime" || content.anime === true;
+            const isAnime = content.type === "anime" || content.anime === true;
+    if (isAnime) {
+        content.audioTrack = CINEFLIX_ANIME_DEFAULT_AUDIO;
+    }
     const animeServerButton = document.getElementById("cineflixServer4Button");
     const animeBackupButton = document.getElementById("cineflixServer5Button");
 
