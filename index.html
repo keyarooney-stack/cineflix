@@ -5011,7 +5011,7 @@ arch Results
         font-size: 22px;
     }
 
-    .cineflix-history-grid {
+        .cineflix-history-grid {
         grid-template-columns:
             repeat(
                 2,
@@ -5021,6 +5021,35 @@ arch Results
         gap: 12px;
     }
 
+}
+
+.cineflix-history-top-button {
+    display: none;
+    position: sticky;
+    bottom: 14px;
+    z-index: 2;
+    float: right;
+    align-items: center;
+    gap: 7px;
+    margin: 8px 0 0;
+    padding: 11px 16px;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 24px;
+    background: #e50914;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 5px 18px rgba(0,0,0,.45);
+}
+
+.cineflix-history-top-button.visible {
+    display: inline-flex;
+}
+
+.cineflix-history-top-button:hover {
+    background: #ff1724;
 }
 
 /* =====================================================
@@ -14431,10 +14460,16 @@ async function loadMyList() {
                 "cineflixHistoryButton"
             );
 
-        const historyOverlay =
+                const historyOverlay =
             document.getElementById(
                 "cineflixHistoryOverlay"
             );
+
+        const historyPanel =
+            historyOverlay?.querySelector(".cineflix-history-panel");
+
+        const topButton =
+            document.getElementById("cineflixHistoryTopButton");
 
         const closeButton =
             document.getElementById(
@@ -14755,6 +14790,16 @@ async function loadMyList() {
         /* =============================================
            CLOSE
         ============================================= */
+
+                if (historyPanel && topButton) {
+            historyPanel.addEventListener("scroll", function () {
+                topButton.classList.toggle("visible", historyPanel.scrollTop > 160);
+            });
+
+            topButton.addEventListener("click", function () {
+                historyPanel.scrollTo({ top: 0, behavior: "smooth" });
+            });
+        }
 
         closeButton.addEventListener(
             "click",
@@ -23439,10 +23484,18 @@ h3 {
 
         </div>
 
-        <div
+                <div
             id="cineflixHistoryGrid"
             class="cineflix-history-grid">
         </div>
+
+        <button
+            type="button"
+            id="cineflixHistoryTopButton"
+            class="cineflix-history-top-button"
+            aria-label="Scroll to top of watch history">
+            ↑ Back to top
+        </button>
 
     </div>
 
