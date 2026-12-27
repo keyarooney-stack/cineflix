@@ -214,7 +214,10 @@ body{
     position:fixed;
     inset:0;
     z-index:99999;
-    background:#080808;
+    overflow:hidden;
+    background:
+        linear-gradient(rgba(0,0,0,.50), rgba(0,0,0,.72)),
+        url("https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=2200&q=85") center / cover no-repeat;
     display:flex;
     align-items:center;
     justify-content:center;
@@ -227,6 +230,7 @@ body{
     visibility:hidden;
     pointer-events:none;
 }
+
 
 .loader-logo{
     width:75px;
@@ -260,6 +264,23 @@ body{
     color:#777;
     font-size:13px;
 }
+
+.loader-new-year {
+    margin-top: 14px;
+    color: #ffd76a;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-align: center;
+    text-shadow: 0 0 16px rgba(255, 215, 106, .55);
+    animation: newYearGlow 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes newYearGlow {
+    from { opacity: .72; transform: scale(.98); }
+    to { opacity: 1; transform: scale(1.03); }
+}
+
 
 .loader-bar{
     width:180px;
@@ -6440,8 +6461,12 @@ body.cineflix-about-page-active #aboutSection.cineflix-about-page {
         CINEFLIX
     </div>
 
-    <div class="loader-text">
+        <div class="loader-text">
         Loading your movies...
+    </div>
+
+    <div class="loader-new-year">
+        ✨ HAPPY NEW YEAR 2027 ✨
     </div>
 
     <div class="loader-bar">
