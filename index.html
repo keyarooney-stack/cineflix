@@ -23888,7 +23888,7 @@ h3 {
 </style>
 
 <script>
-/* After two minutes, invite every visitor without an active account session to create an account. */
+/* After 30 seconds, invite visitors without an active account session to create an account. */
 async function showCineFlixAccountReminder() {
     const overlay = document.getElementById("cineflixAuthOverlay");
     const client = window.cineflixAccountSupabase;
@@ -23924,7 +23924,7 @@ async function showCineFlixAccountReminder() {
     }
 }
 
-window.setTimeout(showCineFlixAccountReminder, 2 * 60 * 1000);
+window.setTimeout(showCineFlixAccountReminder, 30 * 1000);
 </script>
 </body>
 </html>
