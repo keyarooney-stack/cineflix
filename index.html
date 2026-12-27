@@ -21159,109 +21159,86 @@ window.cineflixAccountSupabase =
             }
         }
     );
+/* =================================================
+   RECORD VISITOR
+================================================= */
 
+async function recordCineFlixVisit() {
 
-    /* =================================================
-       RECORD VISITOR
-    ================================================= */
+    try {
 
-    async function recordCineFlixVisit() {
+        /* CREATE OR READ VISITOR ID */
 
-        try {
-
-            /* CREATE OR READ VISITOR ID */
-
-            let visitorId =
-                localStorage.getItem(
-                    "cineflix_visitor_id"
-                );
-
-
-            if (!visitorId) {
-
-                visitorId =
-                    crypto.randomUUID();
-
-                localStorage.setItem(
-                    "cineflix_visitor_id",
-                    visitorId
-                );
-
-            }
-
-
-            /* CHECK CURRENT USER */
-
-            const {
-                data: sessionData
-            } =
-                await window.cineflixAccountSupabase
-                    .auth
-                    .getSession();
-
-
-            const userId =
-                sessionData.session
-                    ? sessionData.session.user.id
-                    : null;
-
-
-            /* RECORD VISIT */
-
-            const {
-                error
-            } =
-                await window.cineflixAccountSupabase
-                    .from("visits")
-                    .insert({
-                        visitor_id: visitorId,
-                        user_id: userId,
-                        page_path:
-                            window.location.pathname
-                    });
-
-
-            if (error) {
-                throw error;
-            }
-
-
-            console.log(
-                "CineFlix visit recorded."
+        let visitorId =
+            localStorage.getItem(
+                "cineflix_visitor_id"
             );
 
+        if (!visitorId) {
 
-        } catch (error) {
+            visitorId = crypto.randomUUID();
 
-            console.warn(
-                "CineFlix visitor counter unavailable:",
-                error.message
+            localStorage.setItem(
+                "cineflix_visitor_id",
+                visitorId
             );
 
         }
 
-    }
+
+        /* RECORD OR UPDATE VISITOR COUNT */
+
+        const { error } =
+            await window.cineflixAccountSupabase
+                .rpc(
+                    "record_cineflix_visitor",
+                    {
+                        p_visitor_id: visitorId
+                    }
+                );
 
 
-    /* =================================================
-       START VISITOR RECORDING
-    ================================================= */
+        if (error) {
+            throw error;
+        }
 
-    if (document.readyState === "loading") {
 
-        document.addEventListener(
-            "DOMContentLoaded",
-            recordCineFlixVisit,
-            {
-                once: true
-            }
+        console.log(
+            "CineFlix visitor count updated successfully."
         );
 
-    } else {
 
-        recordCineFlixVisit();
+    } catch (error) {
+
+        console.warn(
+            "CineFlix visitor counter unavailable:",
+            error.message
+        );
 
     }
+
+}
+
+
+/* =================================================
+   START VISITOR RECORDING
+================================================= */
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        recordCineFlixVisit,
+        {
+            once: true
+        }
+    );
+
+} else {
+
+    recordCineFlixVisit();
+
+}
 
 })();
 
