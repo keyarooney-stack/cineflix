@@ -11968,38 +11968,27 @@ if ("serviceWorker" in navigator) {
    LOADING SCREEN
 ===================================================== */
 
+const CINEFLIX_LOADER_MINIMUM_MS = 10000;
+const CINEFLIX_LOADER_STARTED_AT = Date.now();
+
 function hideLoader() {
+    const loader = document.getElementById("cineflixLoader");
+    if (!loader || loader.dataset.hideScheduled === "true") return;
 
-    const loader =
-        document.getElementById(
-            "cineflixLoader"
-        );
-
-
-    if (!loader) {
-
-        return;
-
-    }
-
-
-    loader.classList.add("hide");
-
-
-    setTimeout(
-        function() {
-
-            if (loader) {
-
-                loader.remove();
-
-            }
-
-        },
-        600
+    loader.dataset.hideScheduled = "true";
+    const remainingTime = Math.max(
+        0,
+        CINEFLIX_LOADER_MINIMUM_MS - (Date.now() - CINEFLIX_LOADER_STARTED_AT)
     );
 
+    window.setTimeout(function() {
+        loader.classList.add("hide");
+        window.setTimeout(function() {
+            loader.remove();
+        }, 600);
+    }, remainingTime);
 }
+
 
 
 /* =====================================================
