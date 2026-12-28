@@ -20423,13 +20423,12 @@ window.cineflixActivePlayerContent = null;
 
 function cineflixGetPlayerURL(content) {
 
-        if (content.anime && (cineflixSelectedServer === "server4" || cineflixSelectedServer === "server5")) {
+                if (content.anime && (cineflixSelectedServer === "server4" || cineflixSelectedServer === "server5")) {
         if (!content.anilistId) return "";
 
-                        if (cineflixSelectedServer === "server4") {
-            if (!content.malId) return "";
-                        return "https://vidora.ac/anime/" +
-                encodeURIComponent(content.malId) + "/" +
+        if (cineflixSelectedServer === "server4") {
+            return "https://megaplay.buzz/stream/ani/" +
+                encodeURIComponent(content.anilistId) + "/" +
                 encodeURIComponent(content.episode) + "/" +
                 encodeURIComponent(content.audioTrack || CINEFLIX_ANIME_DEFAULT_AUDIO);
         }
@@ -20598,18 +20597,17 @@ async function cineflixSetPlayerContent(content) {
 
     cineflixApplyPlayerSandbox(player);
 
-    if (isAnime) {
+        if (isAnime) {
         player.src = "";
         try {
-                        await cineflixResolveMalId(content);
+            await cineflixResolveAniListId(content);
             if (window.cineflixActivePlayerContent === content && cineflixSelectedServer === "server4") {
                 player.src = cineflixGetPlayerURL(content);
             }
         } catch (error) {
             if (window.cineflixActivePlayerContent !== content || cineflixSelectedServer !== "server4") return;
-            console.error("Vidora anime lookup failed:", error);
+            console.error("Anikoto anime lookup failed:", error);
             alert(error.message);
-
         }
         return;
     }
@@ -20663,8 +20661,7 @@ async function cineflixSelectServer(server) {
                 if (player && isAnimeServer && isAnime) {
             player.src = "";
             try {
-                                if (server === "server4") await cineflixResolveMalId(content);
-                else await cineflixResolveAniListId(content);
+                                                await cineflixResolveAniListId(content);
                 if (window.cineflixActivePlayerContent === content && cineflixSelectedServer === server) {
                     player.src = cineflixGetPlayerURL(content);
                 }
@@ -22964,7 +22961,7 @@ h3 {
             cursor:pointer;
         "
     >
-                VIDORA · DUB
+                SERVER 1A · ANIKOTO · DUB
     </button>
 
     <button
