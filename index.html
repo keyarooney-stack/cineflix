@@ -5676,6 +5676,11 @@ arch Results
     grid-column: 1 / -1;
 }
 
+/* Keep catalogue filters on the browse view, not alongside episode details. */
+#anime.details-page-open .anime-catalogue-tools {
+    display: none !important;
+}
+
 /* TV and anime details open as a dedicated view, not inside the homepage. */
 body.cineflix-detail-page-active > .navbar,
 body.cineflix-detail-page-active > .mobile-app-header,
@@ -5847,6 +5852,113 @@ body.cineflix-detail-page-active .tv-show-details > button {
     }
 
 }
+
+/* Anime catalogue discovery controls */
+    .anime-catalogue-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin: 36px 0 22px;
+    padding: 16px;
+    border: 1px solid #282828;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #171717, #101010);
+}
+
+.anime-catalogue-search,
+.anime-catalogue-filter {
+    min-width: 0;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid #333;
+    border-radius: 8px;
+    outline: none;
+    background: #090909;
+    color: #fff;
+    font: inherit;
+}
+
+.anime-catalogue-search:focus,
+.anime-catalogue-filter:focus {
+    border-color: #e50914;
+    box-shadow: 0 0 0 3px rgba(229, 9, 20, .12);
+}
+
+.anime-catalogue-search::placeholder {
+    color: #888;
+}
+
+.anime-catalogue-filter option {
+    background: #111;
+    color: #fff;
+}
+
+.anime-catalogue-sort {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.anime-catalogue-sort-label {
+    margin-right: 4px;
+    color: #999;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+
+.anime-sort-button {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid #333;
+    border-radius: 20px;
+    background: #111;
+    color: #bbb;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .18s ease;
+}
+
+.anime-sort-button:hover,
+.anime-sort-button.active {
+    border-color: #e50914;
+    background: #e50914;
+    color: #fff;
+}
+
+.anime-catalogue-status {
+    grid-column: 1 / -1;
+    min-height: 16px;
+    color: #888;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .anime-catalogue-tools {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .anime-catalogue-sort,
+    .anime-catalogue-status {
+        grid-column: 1;
+    }
+
+    .anime-catalogue-sort {
+        gap: 7px;
+    }
+
+    .anime-sort-button {
+        padding: 0 11px;
+        font-size: 12px;
+    }
+}
+
 /* Fast cross-catalogue search suggestions and selected-title results view. */
 #liveSearchResults {
     display: none;
@@ -7352,6 +7464,21 @@ body.cineflix-about-page-active #aboutSection.cineflix-about-page {
         <p class="section-subtitle">
             Popular anime movies and series
         </p>
+        </div>
+
+    <div class="anime-catalogue-tools" aria-label="Anime catalogue filters">
+        <select id="animeCatalogueGenre" class="anime-catalogue-filter" aria-label="Filter anime by genre or tag">
+            <option value="">All genres and tags</option>
+        </select>
+
+        <div class="anime-catalogue-sort" role="group" aria-label="Sort anime">
+            <span class="anime-catalogue-sort-label">Top anime</span>
+            <button class="anime-sort-button active" type="button" data-anime-sort="trending" aria-pressed="true">Trending</button>
+            <button class="anime-sort-button" type="button" data-anime-sort="popular" aria-pressed="false">Popular</button>
+            <button class="anime-sort-button" type="button" data-anime-sort="recent" aria-pressed="false">Recently Added</button>
+        </div>
+
+        <p id="animeCatalogueStatus" class="anime-catalogue-status" aria-live="polite">Browse trending anime, or narrow the catalogue with search and filters.</p>
     </div>
 
     <div id="animeGrid" class="grid">
@@ -9478,12 +9605,20 @@ function cineflixSearchKey(item) {
 }
 
 function cineflixSearchRank(item, query) {
-    const title = cineflixNormalizeMovieTitle(cineflixSearchTitle(item));
+    const titles = (item.searchTitles || [cineflixSearchTitle(item)])
+        .map(cineflixNormalizeMovieTitle)
+        .filter(Boolean);
     const needle = cineflixNormalizeMovieTitle(query);
     const popularity = Math.log1p(Number(item.popularity) || 0) * 12;
     const votes = Math.log1p(Number(item.vote_count) || 0) * 3;
     const rating = (Number(item.vote_average) || 0) * 1.5;
-    const relevance = title === needle ? 70 : title.startsWith(needle) ? 35 : title.includes(needle) ? 12 : 0;
+    const relevance = titles.reduce((best, title) => Math.max(
+        best,
+        title === needle ? 100 :
+            title.startsWith(needle) ? 55 :
+                title.includes(needle) ? 30 :
+                    needle.split(" ").filter(Boolean).every(word => title.includes(word)) ? 18 : 0
+    ), 0);
     return popularity + votes + rating + relevance;
 }
 
@@ -9495,9 +9630,9 @@ async function cineflixLoadSearchBase(query) {
     const key = query.toLowerCase();
     if (cineflixSearchCache.has(key)) return cineflixSearchCache.get(key);
 
-    const animeQuery = `query ($search: String) {
-        Page(page: 1, perPage: 18) {
-            media(search: $search, type: ANIME, isAdult: false, sort: SEARCH_MATCH) {
+        const animeQuery = `query ($search: String, $adult: Boolean) {
+        Page(page: 1, perPage: 25) {
+            media(search: $search, type: ANIME, isAdult: $adult, sort: SEARCH_MATCH) {
                 id
                 title { romaji english native }
                 coverImage { large }
@@ -9510,17 +9645,23 @@ async function cineflixLoadSearchBase(query) {
         }
     }`;
 
-    const [movieResponse, tvResponse, animeResponse] = await Promise.allSettled([
+    const fetchAniListSearch = adult => fetch(CINEFLIX_ANILIST_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ query: animeQuery, variables: { search: query, adult } })
+    }).then(response => {
+        if (!response.ok) throw new Error(`AniList search failed: ${response.status}`);
+        return response.json();
+    }).then(result => {
+        if (result.errors) throw new Error(result.errors[0].message);
+        return result;
+    });
+
+    const [movieResponse, tvResponse, animeResponse, adultAnimeResponse] = await Promise.allSettled([
         tmdb(`/search/movie?query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=1`),
         tmdb(`/search/tv?query=${encodeURIComponent(query)}&language=en-US&page=1`),
-        fetch(CINEFLIX_ANILIST_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({ query: animeQuery, variables: { search: query } })
-        }).then(response => {
-            if (!response.ok) throw new Error(`AniList search failed: ${response.status}`);
-            return response.json();
-        })
+        fetchAniListSearch(false),
+        fetchAniListSearch(true)
     ]);
 
     const items = [];
@@ -9534,20 +9675,34 @@ async function cineflixLoadSearchBase(query) {
             return !japaneseAnimation;
         }).forEach(show => items.push({ ...show, media_type: "tv" }));
     }
-    if (animeResponse.status === "fulfilled") {
-        (animeResponse.value.data?.Page?.media || []).forEach(anime => items.push({
-            id: anime.id,
-            title: anime.title?.english || anime.title?.romaji || anime.title?.native || "Unknown Anime",
-            poster: anime.coverImage?.large || "",
-            vote_average: anime.averageScore ? anime.averageScore / 10 : 0,
-            vote_count: 0,
-            popularity: anime.popularity || 0,
-            year: anime.seasonYear || "N/A",
-            episodes: anime.episodes,
-            format: anime.format,
-            media_type: "anime"
-        }));
-    }
+        const animeById = new Map();
+    [
+        { response: animeResponse, adult: false },
+        { response: adultAnimeResponse, adult: true }
+    ].forEach(({ response, adult }) => {
+        if (response.status !== "fulfilled") return;
+
+        (response.value.data?.Page?.media || []).forEach(anime => {
+            if (animeById.has(Number(anime.id))) return;
+            const titles = [anime.title?.english, anime.title?.romaji, anime.title?.native]
+                .filter(Boolean);
+            animeById.set(Number(anime.id), {
+                id: anime.id,
+                title: titles[0] || "Unknown Anime",
+                searchTitles: titles,
+                poster: anime.coverImage?.large || "",
+                vote_average: anime.averageScore ? anime.averageScore / 10 : 0,
+                vote_count: 0,
+                popularity: anime.popularity || 0,
+                year: anime.seasonYear || "N/A",
+                episodes: anime.episodes,
+                format: anime.format,
+                isAdult: adult,
+                media_type: "anime"
+            });
+        });
+    });
+    items.push(...animeById.values());
 
     if (!items.length) {
         throw new Error("The movie, TV and anime search services are unavailable.");
@@ -17610,7 +17765,132 @@ window.cineflixAnimeDetailsOpen = false;
 
 let cineflixAnimePage = 0;
 let cineflixAnimeLoading = false;
+let cineflixAnimeReloadPending = false;
 let cineflixAnimeFinished = false;
+let cineflixAnimeCatalogueItems = [];
+let cineflixAnimeSort = "trending";
+let cineflixAnimeSearchTerm = "";
+let cineflixAnimeSelectedGenre = "";
+
+const CINEFLIX_ANIME_FILTERS = [
+    "Action", "Action & Adventure", "Adventure", "Animation", "Avant Garde",
+    "Award Winning", "Boys Love", "Cars", "Comedy", "18+ Anime", "Dementia", "Demons",
+    "Drama", "Ecchi", "Erotica", "Fantasy", "Game", "Girls Love", "Gourmet",
+    "Harem", "Hentai", "Historical", "Horror", "Isekai", "Josei", "Kids",
+    "Magic", "Mahou Shoujo", "Martial Arts", "Mecha", "Military", "Music",
+    "Mystery", "Parody", "Police", "Psychological", "Romance", "Samurai",
+    "School", "Sci-Fi", "Sci-Fi & Fantasy", "Seinen", "Shoujo", "Shoujo Ai",
+    "Shounen", "Shounen Ai", "Slice of Life", "Space", "Sports", "Super Power",
+    "Supernatural", "Suspense", "Thriller", "unknown", "Vampire"
+];
+
+const CINEFLIX_ANIME_GENRES = new Set([
+    "Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Hentai",
+    "Horror", "Mahou Shoujo", "Mecha", "Music", "Mystery", "Psychological",
+    "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Thriller"
+]);
+
+(function setupCineFlixAnimeCatalogueControls() {
+    const genreSelect = document.getElementById("animeCatalogueGenre");
+    const status = document.getElementById("animeCatalogueStatus");
+    if (!genreSelect) return;
+
+    CINEFLIX_ANIME_FILTERS.forEach(function (filter) {
+        const option = document.createElement("option");
+        option.value = filter;
+        option.textContent = filter;
+        genreSelect.appendChild(option);
+    });
+
+    genreSelect.addEventListener("change", function () {
+        cineflixAnimeSelectedGenre = genreSelect.value;
+        loadCineFlixAnime(true);
+    });
+
+    document.querySelectorAll("[data-anime-sort]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            cineflixAnimeSort = button.dataset.animeSort;
+            document.querySelectorAll("[data-anime-sort]").forEach(function (item) {
+                const selected = item === button;
+                item.classList.toggle("active", selected);
+                item.setAttribute("aria-pressed", String(selected));
+            });
+            cineflixRenderAnimeCatalogue();
+        });
+    });
+
+    function updateAnimeFilterStatus(count) {
+        if (!status) return;
+        if (cineflixAnimeSelectedGenre === "18+ Anime") {
+            status.textContent = `${count} adult anime titles loaded. This filter only shows titles marked 18+ by AniList.`;
+        } else if (cineflixAnimeSelectedGenre) {
+            status.textContent = `${count} titles match “${cineflixAnimeSelectedGenre}”. Use Load More Anime to see more.`;
+        } else {
+            status.textContent = "Browse trending anime, or narrow the catalogue by genre or tag.";
+        }
+    }
+
+    window.cineflixUpdateAnimeFilterStatus = updateAnimeFilterStatus;
+})();
+
+function cineflixRenderAnimeCatalogue() {
+    const animeGrid = document.getElementById("animeGrid");
+    if (!animeGrid || animeGrid.classList.contains("details-open")) return;
+
+    const filtered = [...cineflixAnimeCatalogueItems];
+
+    const sortValue = item => cineflixAnimeSort === "recent"
+        ? Number(item.startDate?.year || item.seasonYear || 0)
+        : cineflixAnimeSort === "popular"
+            ? Number(item.popularity || 0)
+            : Number(item.trending || 0);
+    filtered.sort((a, b) => sortValue(b) - sortValue(a));
+
+    if (typeof window.cineflixUpdateAnimeFilterStatus === "function") {
+        window.cineflixUpdateAnimeFilterStatus(filtered.length);
+    }
+
+    if (!filtered.length) {
+        animeGrid.innerHTML = '<div class="loading">No matching anime in the titles loaded so far. Try another filter or load more anime.</div>';
+        return;
+    }
+
+    animeGrid.innerHTML = filtered.map(function (item) {
+        const title = item.title?.english || item.title?.romaji || item.title?.native || "Unknown Anime";
+        const poster = item.coverImage?.large || "https://placehold.co/500x750/111/fff?text=No+Poster";
+        const year = item.seasonYear || "N/A";
+        const rating = item.averageScore ? (item.averageScore / 10).toFixed(1) : "N/A";
+        return `
+            <div class="movie-card" data-cineflix-media-type="anime" data-cineflix-media-id="${Number(item.id)}"
+                onclick="window.cineflixAniListOpenedFromSearch = false; window.cineflixDetailPageSource = 'anime-catalog'; recordCineFlixAnimeView(${Number(item.id)}, this.querySelector('.movie-title').textContent.trim()); openCineFlixAniListDetails(${Number(item.id)})">
+                <img src="${escapeHTML(poster)}" alt="${escapeHTML(title)}" loading="lazy">
+                <div class="movie-info">
+                    <h3 class="movie-title">${escapeHTML(title)}</h3>
+                    <div class="movie-year">${year} · ★ ${rating}<small>AniList</small></div>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function cineflixGetAnimeSortOrder() {
+    if (cineflixAnimeSort === "popular") return "POPULARITY_DESC";
+    if (cineflixAnimeSort === "recent") return "START_DATE_DESC";
+    return "TRENDING_DESC";
+}
+
+function cineflixGetAnimeFilterVariables() {
+    const filter = cineflixAnimeSelectedGenre;
+    if (!filter || filter === "18+ Anime") return { genre: null, tag: null };
+    return CINEFLIX_ANIME_GENRES.has(filter)
+        ? { genre: [filter], tag: null }
+        : { genre: null, tag: [filter] };
+}
+
+function cineflixIsAdultAnimeFilterActive() {
+    return cineflixAnimeSelectedGenre === "18+ Anime";
+}
+
 /* =====================================================
    CINEFLIX — ANILIST API
 ===================================================== */
@@ -17618,18 +17898,24 @@ let cineflixAnimeFinished = false;
 const CINEFLIX_ANILIST_URL =
     "https://graphql.anilist.co";
 
-async function fetchCineFlixAniListAnime(page = 1) {
+async function fetchCineFlixAniListAnime(page = 1, selectedFilter = "", adultOnly = false, sortOrder = "TRENDING_DESC") {
+
+    const filter = selectedFilter === cineflixAnimeSelectedGenre
+        ? cineflixGetAnimeFilterVariables()
+        : { genre: CINEFLIX_ANIME_GENRES.has(selectedFilter) ? [selectedFilter] : null, tag: selectedFilter && selectedFilter !== "18+ Anime" && !CINEFLIX_ANIME_GENRES.has(selectedFilter) ? [selectedFilter] : null };
 
     const query = `
-        query ($page: Int, $perPage: Int) {
+        query ($page: Int, $perPage: Int, $adult: Boolean, $genre: [String], $tag: [String], $sort: [MediaSort]) {
             Page(page: $page, perPage: $perPage) {
                 pageInfo {
                     hasNextPage
                 }
                 media(
                     type: ANIME,
-                    isAdult: false,
-                    sort: POPULARITY_DESC
+                    isAdult: $adult,
+                    genre_in: $genre,
+                    tag_in: $tag,
+                    sort: $sort
                 ) {
                     id
                     idMal
@@ -17642,10 +17928,14 @@ async function fetchCineFlixAniListAnime(page = 1) {
                     coverImage {
                         large
                     }
-                    averageScore
+                                        averageScore
+                    popularity
+                    trending
                     episodes
                     seasonYear
+                    startDate { year }
                     genres
+                    tags { name rank isAdult }
                     format
                     status
                     siteUrl
@@ -17667,9 +17957,13 @@ async function fetchCineFlixAniListAnime(page = 1) {
             body: JSON.stringify({
                 query: query,
 
-                variables: {
+                                variables: {
                     page: page,
-                    perPage: 20
+                    perPage: 20,
+                    adult: Boolean(adultOnly),
+                    genre: filter.genre,
+                    tag: filter.tag,
+                    sort: [sortOrder]
                 }
             })
         }
@@ -18218,13 +18512,18 @@ async function loadCineFlixAnime(reset = true) {
 
     const animeGrid = document.getElementById("animeGrid");
 
-    if (!animeGrid || cineflixAnimeLoading) return;
+    if (!animeGrid) return;
+    if (cineflixAnimeLoading) {
+        if (reset) cineflixAnimeReloadPending = true;
+        return;
+    }
 
     if (cineflixAnimeFinished && !reset) return;
 
         if (reset) {
-        cineflixAnimePage = 0;
+                cineflixAnimePage = 0;
         cineflixAnimeFinished = false;
+        cineflixAnimeCatalogueItems = [];
         animeGrid.classList.remove("details-open");
         animeGrid.innerHTML = "";
     }
@@ -18235,71 +18534,24 @@ async function loadCineFlixAnime(reset = true) {
 
     try {
 
-        const data =
-            await fetchCineFlixAniListAnime(nextPage);
+                const data =
+            await fetchCineFlixAniListAnime(
+                nextPage,
+                cineflixAnimeSelectedGenre,
+                cineflixIsAdultAnimeFilterActive(),
+                cineflixGetAnimeSortOrder()
+            );
 
         const anime = data.media || [];
 
         if (!anime.length) {
             cineflixAnimeFinished = true;
+            cineflixRenderAnimeCatalogue();
             return;
         }
 
-        animeGrid.insertAdjacentHTML(
-            "beforeend",
-
-            anime.map(function(item) {
-
-                const title =
-                    item.title.english ||
-                    item.title.romaji ||
-                    item.title.native ||
-                    "Unknown Anime";
-
-                const poster =
-                    item.coverImage.large ||
-                    "https://placehold.co/500x750/111/fff?text=No+Poster";
-
-                const year =
-                    item.seasonYear || "N/A";
-
-                const rating =
-                    item.averageScore
-                        ? (item.averageScore / 10).toFixed(1)
-                        : "N/A";
-
-                return `
-                                        <div
-                        class="movie-card"
-                        data-cineflix-media-type="anime"
-                        data-cineflix-media-id="${Number(item.id)}"
-                    onclick="window.cineflixAniListOpenedFromSearch = false; window.cineflixDetailPageSource = 'anime-catalog'; recordCineFlixAnimeView(${Number(item.id)}, this.querySelector('.movie-title').textContent.trim()); openCineFlixAniListDetails(${Number(item.id)})"
-                    >
-
-                        <img
-                            src="${escapeHTML(poster)}"
-                            alt="${escapeHTML(title)}"
-                            loading="lazy"
-                        >
-
-                        <div class="movie-info">
-
-                            <h3 class="movie-title">
-                                ${escapeHTML(title)}
-                            </h3>
-
-                            <div class="movie-year">
-                                ${year} · ★ ${rating}
-                                <small>AniList</small>
-                            </div>
-
-                        </div>
-
-                    </div>
-                `;
-
-            }).join("")
-        );
+        cineflixAnimeCatalogueItems.push(...anime);
+        cineflixRenderAnimeCatalogue();
 
         cineflixAnimePage = nextPage;
 
@@ -18323,9 +18575,13 @@ async function loadCineFlixAnime(reset = true) {
             `
         );
 
-    } finally {
+        } finally {
 
         cineflixAnimeLoading = false;
+        if (cineflixAnimeReloadPending) {
+            cineflixAnimeReloadPending = false;
+            loadCineFlixAnime(true);
+        }
 
     }
 }
