@@ -36,7 +36,7 @@
             "name": "CineFlix",
       "alternateName": "CineFlix",
       "url": "https://www.cineflix.qd.je/",
-      "description": "Discover movies, TV shows, and anime, explore details and trailers, and save titles to your list.",
+      "description": "Watch movies, TV shows, and anime on CineFlix, with playback availability provided through external services.",
       "publisher": {
         "@id": "https://www.cineflix.qd.je/#organization"
       }
@@ -76,10 +76,10 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>CineFlix — Watch & Discover Movies</title>
+        <title>CineFlix — Movies, TV Shows & Anime Streaming</title>
 
         <meta name="description"
-          content="CineFlix helps you discover movies, TV shows, and anime. Explore trending and popular titles, view details and trailers, and save favorites to your list.">
+          content="Watch movies, TV shows, and anime on CineFlix. Browse titles, check playback options, and save favorites to your list.">
 
     <meta name="theme-color" content="#e50914">
 <!-- =====================================================
@@ -115,11 +115,11 @@
         <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.cineflix.qd.je/">
 
-    <meta property="og:title"
-          content="CineFlix — Watch & Discover Movies">
+        <meta property="og:title"
+          content="CineFlix — Movies, TV Shows & Anime Streaming">
 
     <meta property="og:description"
-          content="Discover trending, popular, latest and top-rated movies on CineFlix.">
+          content="Watch movies, TV shows, and anime on CineFlix, with playback options provided through external services.">
 
     <meta property="og:image"
           content="https://i.ibb.co/ccyx1CsT/icon-512.png">
@@ -134,11 +134,11 @@
 
     <meta name="twitter:card" content="summary">
 
-    <meta name="twitter:title"
-          content="CineFlix — Watch & Discover Movies">
+        <meta name="twitter:title"
+          content="CineFlix — Movies, TV Shows & Anime Streaming">
 
     <meta name="twitter:description"
-          content="Discover trending, popular, latest and top-rated movies on CineFlix.">
+          content="Watch movies, TV shows, and anime on CineFlix, with playback options provided through external services.">
 
     <meta name="twitter:image"
           content="https://i.ibb.co/ccyx1CsT/icon-512.png">
@@ -6666,7 +6666,7 @@ body.cineflix-about-page-active #aboutSection.cineflix-about-page {
                 TV SHOWS
             </a>
 
-                                                <a href="/about.html" id="aboutNavButton">
+                                                <a href="#aboutSection" id="aboutNavButton">
                 ABOUT
             </a>
 
@@ -6972,8 +6972,8 @@ body.cineflix-about-page-active #aboutSection.cineflix-about-page {
     <div class="about-cinematic-hero">
         <div class="about-cinematic-copy">
             <span class="about-eyebrow">ABOUT CINEFLIX</span>
-            <h1 id="aboutPageTitle">Stories worth watching.<br>A better way to discover.</h1>
-            <p>CineFlix brings movies, series, and anime together in one place, helping you find your next favorite and keep the titles you care about close.</p>
+                        <h1 id="aboutPageTitle">Movies, series, and anime.<br>Ready to watch.</h1>
+            <p>CineFlix brings movies, TV shows, and anime together with streaming playback options in one place. Browse titles, check available playback, and keep your favorites close. Playback is provided through external services and availability may vary.</p>
             <div class="about-actions">
                 <button type="button" onclick="document.getElementById('cineflixAuthOverlay')?.classList.add('active')">Create an account</button>
                 <button type="button" class="about-secondary-action" onclick="document.getElementById('cineflixAuthOverlay')?.classList.add('active')">Sign in</button>
@@ -6982,8 +6982,8 @@ body.cineflix-about-page-active #aboutSection.cineflix-about-page {
     </div>
 
     <div class="about-content">
-        <h2>Make CineFlix yours</h2>
-        <p class="about-intro">An account gives you useful ways to make your CineFlix experience feel more personal and easier to pick up again.</p>
+                <h2>Your entertainment, in one place</h2>
+        <p class="about-intro">Watch movies, TV shows, and anime through CineFlix. Playback options and availability depend on external providers. Sign in to save titles, manage your profile, and revisit your watch history.</p>
 
         <div class="about-value-grid">
             <article class="about-value-card">
@@ -7005,7 +7005,7 @@ body.cineflix-about-page-active #aboutSection.cineflix-about-page {
 
         <div class="about-trust-note">
             <h3>Privacy, trust, and reliability</h3>
-            <p>Your account features are designed to keep personal profile details within your account experience—not on public movie pages. Sign-in is handled through our account service, and CineFlix uses account data to provide features such as your profile, saved list, and watch history. We aim to make browsing dependable, but catalogs and account features can depend on your internet connection and the availability of external services.</p>
+                            <p>CineFlix uses account information to provide your profile, saved list, and watch history. The site also uses analytics, advertising, browser storage, and external catalog, account, notification, and playback services. Those providers may process information under their own policies. Read the Privacy Notice for details and the Terms for service limitations.</p>
         </div>
     </div>
 </section>
@@ -7600,9 +7600,74 @@ body.cineflix-about-page-active #aboutSection.cineflix-about-page {
 
 <footer>
     <div class="made-by">
-        <strong>Made by RONNEY KEYA</strong>
+        <strong>CineFlix</strong>
     </div>
+    <nav class="legal-links" aria-label="Legal information">
+        <button type="button" onclick="document.getElementById('cineflixTermsDialog').showModal()">Terms of Use</button>
+        <button type="button" onclick="document.getElementById('cineflixPrivacyDialog').showModal()">Privacy Notice</button>
+    </nav>
 </footer>
+
+<style>
+.legal-links { display:flex; justify-content:center; flex-wrap:wrap; gap:10px 20px; margin-top:14px; }
+.legal-links button { padding:4px; border:0; background:none; color:#aaa; font:inherit; font-size:13px; text-decoration:underline; cursor:pointer; }
+.legal-links button:hover { color:#fff; }
+.cineflix-legal-dialog { width:min(720px, calc(100vw - 28px)); max-height:85vh; margin:auto; padding:0; overflow:auto; border:1px solid #333; border-radius:14px; background:#111; color:#eee; box-shadow:0 24px 80px #000; }
+.cineflix-legal-dialog::backdrop { background:rgba(0,0,0,.82); backdrop-filter:blur(5px); }
+.cineflix-legal-content { padding:26px; line-height:1.65; }
+.cineflix-legal-content h2 { margin:0 48px 12px 0; font-size:25px; }
+.cineflix-legal-content h3 { margin:20px 0 6px; font-size:16px; }
+.cineflix-legal-content p, .cineflix-legal-content li { color:#c5c5c5; font-size:14px; }
+.cineflix-legal-content ul { padding-left:22px; }
+.cineflix-legal-close { position:sticky; top:10px; float:right; margin:10px 10px 0 0; width:36px; height:36px; border:0; border-radius:50%; background:#292929; color:#fff; font-size:22px; cursor:pointer; }
+.cineflix-legal-content a { color:#ff6870; }
+.cineflix-auth-agreement { display:none; color:#aaa; font-size:12px; line-height:1.5; }
+.cineflix-auth-agreement.visible { display:block; }
+.cineflix-auth-agreement input { width:auto; min-height:0; margin-right:7px; accent-color:#e50914; }
+.cineflix-auth-agreement label { display:inline; color:#ccc; font-size:12px; }
+.cineflix-auth-agreement button { padding:0; border:0; background:none; color:#ff6870; font:inherit; text-decoration:underline; cursor:pointer; }
+</style>
+
+<dialog id="cineflixTermsDialog" class="cineflix-legal-dialog" aria-labelledby="cineflixTermsTitle">
+    <button class="cineflix-legal-close" type="button" aria-label="Close Terms of Use" onclick="this.closest('dialog').close()">×</button>
+    <div class="cineflix-legal-content">
+        <h2 id="cineflixTermsTitle">Terms of Use</h2>
+        <p><strong>Summary:</strong> Use CineFlix lawfully and responsibly. Catalog information and playback may rely on third-party services and may change or become unavailable.</p>
+        <h3>Using CineFlix</h3>
+        <p>By using CineFlix, you agree to these Terms. If you do not agree, do not use the service. You must comply with applicable laws and must not disrupt the site, attempt unauthorized access, or misuse account or playback features.</p>
+        <h3>Catalog and playback</h3>
+        <p>CineFlix provides browsing, title information, and playback links or embedded players supplied by external services. CineFlix does not control those providers, their catalogs, their availability, or their privacy practices. A title may not be available in every location, and playback quality or continuity is not guaranteed. Provider terms may also apply.</p>
+        <h3>Accounts and saved information</h3>
+        <p>You are responsible for keeping your sign-in credentials secure and for activity on your account. You may manage saved titles and profile information through the available account features. Do not submit information you are not authorized to provide.</p>
+        <h3>Availability and changes</h3>
+        <p>Features may change, be interrupted, or be unavailable. CineFlix is provided without a promise that every title, feature, or external service will always work. Nothing in these Terms limits rights that cannot legally be excluded.</p>
+        <h3>Questions</h3>
+        <p>For service questions, use CineFlix's official social account linked in the site branding. These Terms are a general service notice and do not replace advice about your local legal rights.</p>
+    </div>
+</dialog>
+
+<dialog id="cineflixPrivacyDialog" class="cineflix-legal-dialog" aria-labelledby="cineflixPrivacyTitle">
+    <button class="cineflix-legal-close" type="button" aria-label="Close Privacy Notice" onclick="this.closest('dialog').close()">×</button>
+    <div class="cineflix-legal-content">
+        <h2 id="cineflixPrivacyTitle">Privacy Notice</h2>
+        <p><strong>Summary:</strong> CineFlix processes information to operate site features, accounts, analytics, advertising, and notifications. External providers may process information when you use their services.</p>
+        <h3>Information used</h3>
+        <ul>
+            <li><strong>Account details:</strong> email, display name, and profile photo when you create or update an account.</li>
+            <li><strong>Feature data:</strong> saved titles and watch history when you use those features; notification subscription data if you enable push notifications.</li>
+            <li><strong>Browser/device data:</strong> local storage may keep preferences, saved titles, visitor identifiers, or offline catalog data.</li>
+            <li><strong>Usage and advertising:</strong> Google Analytics and Google advertising scripts are included and may use cookies or similar technologies according to their own settings and notices.</li>
+        </ul>
+        <h3>Service providers</h3>
+        <p>CineFlix connects to Supabase for account and related features; TMDB, AniList, and OMDb for catalog or title information; Google for analytics and advertising; and external notification and playback providers when those features are used. Those providers may receive technical data such as your IP address or browser information. Their own privacy notices and terms apply.</p>
+        <h3>Choices and retention</h3>
+        <p>You can choose whether to create an account, enable notifications, or use external playback. Browser storage can be managed or cleared through your browser. Account information and saved data may remain while needed to provide account features; deletion or access options depend on the account service and applicable law.</p>
+        <h3>Children and updates</h3>
+        <p>CineFlix is not intended to collect personal information from children in violation of applicable law. This notice may be updated as features or providers change. Continued use after an update means the updated notice is available for review, not that essential information is hidden.</p>
+        <h3>Questions</h3>
+        <p>For privacy questions, contact CineFlix through its official social account linked in the site branding. Please do not send passwords or sensitive account information through social messages.</p>
+    </div>
+</dialog>
 
 
 <script>
@@ -10747,8 +10812,11 @@ document.addEventListener("click", function (event) {
     const nameGroup =
         document.getElementById("cineflixAuthNameGroup");
 
-    const confirmGroup =
+        const confirmGroup =
         document.getElementById("cineflixAuthConfirmGroup");
+
+    const agreementGroup = document.getElementById("cineflixAuthAgreement");
+    const agreementCheckbox = document.getElementById("cineflixTermsAgreement");
 
     const forgotButton =
         document.getElementById("cineflixForgotPassword");
@@ -10783,11 +10851,17 @@ document.addEventListener("click", function (event) {
         );
     }
 
-    if (confirmGroup) {
+        if (confirmGroup) {
         confirmGroup.classList.toggle(
             "cineflix-auth-hidden",
             !isSignup
         );
+    }
+
+    if (agreementGroup) agreementGroup.classList.toggle("visible", isSignup);
+    if (agreementCheckbox) {
+        agreementCheckbox.required = isSignup;
+        if (!isSignup) agreementCheckbox.checked = false;
     }
 
     if (forgotButton) {
@@ -10897,7 +10971,11 @@ document.addEventListener("submit", async function (event) {
         // CREATE NEW ACCOUNT
         // ---------------------------------------------
 
-        if (cineflixAuthMode === "signup") {
+                if (cineflixAuthMode === "signup") {
+
+            if (!document.getElementById("cineflixTermsAgreement")?.checked) {
+                throw new Error("Please agree to the Terms of Use and acknowledge the Privacy Notice to create an account.");
+            }
 
             if (!name) {
                 throw new Error("Please enter your display name.");
@@ -20995,8 +21073,16 @@ async function playCineFlixAniListEpisode(
 
                 await saveCineFlixAniListHistory(anilistId, title, episodeNumber, posterUrl);
 
-    const playerPoster = document.getElementById("cineflixPlayerPoster");
+        const playerPoster = document.getElementById("cineflixPlayerPoster");
     const playerTitle = document.getElementById("cineflixPlayerTitle");
+    const playerModal = document.getElementById("cineflixPlayerModal");
+
+    if (playerModal && posterUrl) {
+        playerModal.style.setProperty(
+            "--cineflix-backdrop",
+            `url(${JSON.stringify(posterUrl)})`
+        );
+    }
 
     if (playerPoster && posterUrl) {
         playerPoster.src = posterUrl;
@@ -21309,12 +21395,16 @@ async function playCineFlixAnimeEpisode(
 
         /* SET BACKDROP */
 
-        if (anime.backdrop_path) {
-            document.documentElement.style.setProperty(
+                const animeArtwork = anime.backdrop_path
+            ? "https://image.tmdb.org/t/p/w1280" + anime.backdrop_path
+            : anime.poster_path
+                ? "https://image.tmdb.org/t/p/w500" + anime.poster_path
+                : "";
+
+        if (animeArtwork) {
+            document.getElementById("cineflixPlayerModal")?.style.setProperty(
                 "--cineflix-backdrop",
-                'url("https://image.tmdb.org/t/p/w1280' +
-                anime.backdrop_path +
-                '")'
+                `url(${JSON.stringify(animeArtwork)})`
             );
         }
 
@@ -21629,7 +21719,22 @@ document.addEventListener("DOMContentLoaded", function () {
        ABOUT PAGE
     ================================================= */
 
-        // About is a standalone, indexable page linked directly from the navigation.
+                if (aboutButton && aboutSection) {
+        aboutButton.addEventListener("click", function (event) {
+            event.preventDefault();
+            cineflixSetHomeURL();
+            hideSpecialSections();
+            movieSections.forEach(function (id) {
+                const section = document.getElementById(id);
+                if (section) section.style.display = "none";
+            });
+            const hero = document.getElementById("hero");
+            if (hero) hero.style.display = "none";
+            aboutSection.style.display = "block";
+            document.body.classList.add("cineflix-about-page-active");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
 
     /* =================================================
        TV SHOWS BUTTON
@@ -23589,6 +23694,11 @@ h3 {
                     placeholder="Confirm your password"
                     autocomplete="new-password">
 
+            </div>
+
+                        <div class="cineflix-auth-agreement" id="cineflixAuthAgreement">
+                <input type="checkbox" id="cineflixTermsAgreement" name="termsAgreement">
+                <label for="cineflixTermsAgreement">I agree to the <button type="button" onclick="document.getElementById('cineflixTermsDialog').showModal()">Terms of Use</button> and acknowledge the <button type="button" onclick="document.getElementById('cineflixPrivacyDialog').showModal()">Privacy Notice</button>.</label>
             </div>
 
             <div
